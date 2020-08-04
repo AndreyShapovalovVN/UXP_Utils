@@ -46,8 +46,8 @@ class RequestListMetod:
         '''
         return etree.tostring(self._xml)
 
-    @xml.setter
-    def xml(self, **kwargs):
+    # @xml.setter
+    def _mxml(self, **kwargs):
         self._SetHeader('client', kwargs['client'])
         self._SetHeader('service', kwargs['service'])
         self._SetMethod(kwargs['method'])
@@ -78,9 +78,9 @@ class RequestListMetod:
         )
         serviceCode[0].text = method
         body = self._xml.xpath(
-            '/*[local-name() = $name]', name='body'
+            '*[local-name() = $name]', name='Body'
         )
-        etree.SubElement(body, method)
+        etree.SubElement(body[0], method)
 
     def __init__(self, client, service, method='listMethods'):
         '''
@@ -88,7 +88,8 @@ class RequestListMetod:
         :param service:
         :param method:
         '''
-        self.xml = {'client': client, 'service': service, 'method': method}
+        arg = {'client': client, 'service': service, 'method': method}
+        self._mxml(**arg)
 
 
 class ListClients:
@@ -320,6 +321,7 @@ class ListMetod:
         :return:
         '''
         self.payload = payload
+        _logger.debug(payload)
         am = requests.post(
             'http://%s' % self.ip, data=self.payload, headers=HEADERS)
         _logger.debug(am.content)

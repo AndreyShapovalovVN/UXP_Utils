@@ -3,9 +3,8 @@
 import logging
 import sys
 
-from fire import Fire
-
 from UXP_Utils import ListClients, ListMetod, RequestListMetod, etree
+from fire import Fire
 
 
 class Commands:
@@ -72,24 +71,28 @@ class Commands:
                 memberCode=self.memberCode,
                 subsystemCode=self.subsystemCode,
         ):
-            print('-' * 100)
+            yield '=' * 100
+            yield 'ЦОВ:       %s' % i.get('name')
+            yield 'Підсистема %s' % i.get('uxp')
+            yield '-' * 100
             r_xml = RequestListMetod(
-                self.client,
-                i.get('id'),
-                self.method
+                self.client, i.get('id'), self.method
             ).xml
-
             lm = ListMetod(cl.ip).get_content(r_xml)
             logging.debug(etree.tostring(lm.response).decode('utf8'))
 
             if lm.SubsystemFault:
-                yield (i.get('name'), i.get('uxp'), lm.SubsystemFault)
+                err = lm.SubsystemFault
+                yield 'ПОМИЛКА!!!'
+                yield 'faultcode   : %s' % err.get('faultcode')
+                yield 'faultstring : %s' % err.get('faultstring')
             elif lm.url:
                 for u in lm.url:
-                    yield (i.get('name'), i.get('uxp'),
-                           u.get('uxp'), u.get('wsdl'))
+                    yield 'URL UXP: %s' % u.get('uxp')
+                    yield 'URL    : %s' % u.get('wsdl')
+                    yield '.' * 100
             else:
-                yield (i.get('name'), i.get('uxp'), 'нет сервисов')
+                yield ('Немає зареєстрованих сервісів')
 
     @property
     def client(self):
