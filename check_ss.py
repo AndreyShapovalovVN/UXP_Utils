@@ -59,6 +59,16 @@ class Commands:
         self.subsystemCode = subsystemCode
         return self._run()
 
+    def listClient(self, memberCode=None, subsystemCode=None, ):
+        self.memberCode = memberCode
+        self.subsystemCode = subsystemCode
+        for i in ListClients(self.ip).ListClient(
+                memberCode=self.memberCode,
+                subsystemCode=self.subsystemCode):
+            yield '=' * 100
+            yield 'ЦОВ:       %s' % i.get('name')
+            yield 'Підсистема %s' % i.get('uxp')
+
     def _run(self):
         logging.debug(
             'ip: %s, client: %s, memberCode: %s, subsystemCode: %s, method: %s',
@@ -88,8 +98,8 @@ class Commands:
                 yield 'faultstring : %s' % err.get('faultstring')
             elif lm.url:
                 for u in lm.url:
-                    yield 'URL UXP: %s' % u.get('uxp')
-                    yield 'URL    : %s' % u.get('wsdl')
+                    yield 'UXP  : %s' % u.get('uxp')
+                    yield 'WSDL : %s' % u.get('wsdl')
                     yield '.' * 100
             else:
                 yield ('Немає зареєстрованих сервісів')

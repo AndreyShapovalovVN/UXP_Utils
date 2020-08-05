@@ -180,6 +180,8 @@ class ListClients:
         :param subsystemCode:
         :return:
         '''
+        if isinstance(memberCode, int):
+            memberCode = str(memberCode)
         clients = []
         if memberCode and not subsystemCode:
             for client in self._ListClient:
@@ -191,8 +193,9 @@ class ListClients:
                     clients.append(client)
         elif memberCode and subsystemCode:
             for client in self._ListClient:
-                if client['id'].get('memberCode') == memberCode and client['id'].get(
-                        'subsystemCode') == subsystemCode:
+                if client['id'].get(
+                        'memberCode') == memberCode and client['id'].get(
+                    'subsystemCode') == subsystemCode:
                     clients.append(client)
         else:
             clients = self._ListClient
